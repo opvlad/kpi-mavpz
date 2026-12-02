@@ -1,7 +1,7 @@
 # Activity Diagram для UC 3 Create Booking
 
 ## Мета
-Описати  UC 3 «Create Booking» за допомогою Activity Diagram. 
+Описати  UC 3 «Create Booking» за допомогою Activity Diagram (Mermaid). 
 
 ## Опис процесу
 
