@@ -11,6 +11,7 @@ flowchart TD
     classDef decision fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
     classDef forkjoin fill:#000,stroke:#000,stroke-width:3px,height:4px
     classDef trigger fill:#fff9c4,stroke:#fbc02d,stroke-width:2px
+    classDef send fill:#fff9c4,stroke:#fbc02d,stroke-width:2px
     classDef guest fill:#fce4ec,stroke:#c2185b,stroke-width:2px
     classDef system fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px
 
@@ -26,12 +27,14 @@ flowchart TD
     S2[Система створює бронювання зі статусом «Очікування»]:::system
     S3[Система надсилає платіжний рахунок]:::system
     S4[Система фіналізує бронювання]:::system
-    S5[Система відправляє сповіщення Гостю та Хосту]:::system
+    S5@{ shape: tag-rect, label: "Система відправляє сповіщення Гостю та Хосту" }
     S6[Система повідомляє про успіх]:::system
     S7[Система повідомляє про недоступність]:::system
     S8[Система пропонує повідомити про доступність]:::system
     S9[Система повідомляє, що час сплив]:::system
     S10[Система сповіщає Гостя про відмову в оплаті]:::system
+
+    class S5 send
 
     %% Decisions
     D1{Апартамент доступний?}:::decision
@@ -63,8 +66,8 @@ flowchart TD
     D2 -- Ні --> Fork
     D2 -- Так --> S2
     S2 --> S3
-    S3 --> G2
-    G2 --> D3
+    S3 --> G1
+    G1 --> D3
 
     D3 -- Так --> S9
     S9 --> End2
