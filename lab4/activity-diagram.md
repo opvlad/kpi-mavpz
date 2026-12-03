@@ -5,16 +5,17 @@ title: "Activity Diagram — UC 3 Create Booking"
 ```mermaid
 flowchart TD
     %% Styles
-    classDef startEnd fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    classDef start fill:#000,color:#fff,stroke:#000,stroke-width:2px
+    classDef final fill:#fff,stroke:#000,stroke-width:3px
     classDef process fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
     classDef decision fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
-    classDef parallel fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef forkjoin fill:#000,stroke:#000,stroke-width:3px,height:4px
     classDef guest fill:#fce4ec,stroke:#c2185b,stroke-width:2px
     classDef system fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px
     classDef gateway fill:#e0f2f1,stroke:#00695c,stroke-width:2px
 
-    %% Start
-    Start([Початок]):::startEnd
+    %% Start - solid filled circle (UML initial node)
+    Start(( )):::start
 
     %% Guest actions (G* prefix, guest class)
     G1[Гість вибирає дати та апартамент]:::guest
@@ -43,14 +44,15 @@ flowchart TD
     D3{Час на підтвердження вийшов?}:::decision
     D4{Оплата схвалена?}:::decision
 
-    %% End states
-    End1([Кінець: недоступний]):::startEnd
-    End2([Кінець: час сплив]):::startEnd
-    End3([Кінець: оплата відхилена]):::startEnd
-    End4([Кінець: успіх]):::startEnd
+    %% End states - bullseye (UML final node)
+    End1(( )):::final
+    End2(( )):::final
+    End3(( )):::final
+    End4(( )):::final
 
-    %% Parallel fork/join
-    Parallel[[Паралельні дії]]:::parallel
+    %% Parallel fork/join - solid thick bars (UML fork/join nodes)
+    Fork[[ ]]:::forkjoin
+    Join[[ ]]:::forkjoin
 
     %% Flow - top to bottom
     Start --> G1
@@ -79,11 +81,12 @@ flowchart TD
     D4 -- Ні --> S10
     S10 --> End3
 
-    D4 -- Так --> Parallel
-    Parallel --> S4
-    Parallel --> S5
-    S4 --> S6
-    S5 --> S6
+    D4 -- Так --> Fork
+    Fork --> S4
+    Fork --> S5
+    S4 --> Join
+    S5 --> Join
+    Join --> S6
     S6 --> G3
     G3 --> End4
 ```
