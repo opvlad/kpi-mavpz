@@ -12,7 +12,6 @@ flowchart TD
     classDef forkjoin fill:#000,stroke:#000,stroke-width:3px,height:4px
     classDef guest fill:#fce4ec,stroke:#c2185b,stroke-width:2px
     classDef system fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px
-    classDef gateway fill:#e0f2f1,stroke:#00695c,stroke-width:2px
 
     %% Start - solid filled circle (UML initial node)
     Start(( )):::start
@@ -33,10 +32,6 @@ flowchart TD
     S8[Система пропонує повідомити про доступність]:::system
     S9[Система повідомляє, що час сплив]:::system
     S10[Система сповіщає Гостя про відмову в оплаті]:::system
-
-    %% Payment Gateway (PG* prefix, gateway class)
-    PG1[Платіжний шлюз обробляє оплату]:::gateway
-    PG2[Платіжний шлюз надсилає callback]:::gateway
 
     %% Decisions
     D1{Апартамент доступний?}:::decision
@@ -69,9 +64,7 @@ flowchart TD
     D2 -- Так --> S2
     S2 --> S3
     S3 --> G2
-    G2 --> PG1
-    PG1 --> PG2
-    PG2 --> D3
+    G2 --> D3
 
     D3 -- Так --> S9
     S9 --> End2
