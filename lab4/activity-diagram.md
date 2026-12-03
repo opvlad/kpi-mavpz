@@ -17,7 +17,7 @@ flowchart TD
     Start(( )):::start
 
     %% Guest actions (G* prefix, guest class)
-    G1[Гість вибирає дати та апартамент]:::guest
+    G1[Гість обирає дати та апартамент]:::guest
     G2[Гість оплачує через платіжний шлюз]:::guest
 
     %% System actions (S* prefix, system class)
