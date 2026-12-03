@@ -10,15 +10,16 @@ flowchart TD
     classDef process fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
     classDef decision fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
     classDef forkjoin fill:#000,stroke:#000,stroke-width:3px,height:4px
+    classDef trigger fill:#fff9c4,stroke:#fbc02d,stroke-width:2px
     classDef guest fill:#fce4ec,stroke:#c2185b,stroke-width:2px
     classDef system fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px
 
     %% Start - solid filled circle (UML initial node)
     Start(( )):::start
 
-    %% Guest actions (G* prefix, guest class)
-    G1[Гість обирає дати та апартамент]:::guest
-    G2[Гість оплачує через платіжний шлюз]:::guest
+    %% Trigger / Guest actions
+    T1>Отримання запиту на бронювання]:::trigger
+    G1[Гість оплачує через платіжний шлюз]:::guest
 
     %% System actions (S* prefix, system class)
     S1[Система перевіряє доступність]:::system
@@ -49,8 +50,8 @@ flowchart TD
     Join[[ ]]:::forkjoin
 
     %% Flow - top to bottom
-    Start --> G1
-    G1 --> S1
+    Start --> T1
+    T1 --> S1
     S1 --> D1
 
     D1 -- Ні --> S7
