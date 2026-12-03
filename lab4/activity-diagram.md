@@ -9,47 +9,43 @@ flowchart TD
     classDef process fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
     classDef decision fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
     classDef parallel fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
-    classDef guest fill:#fce4ec,stroke:#c2185b,stroke-width:2px
-    classDef system fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px
-    classDef gateway fill:#e0f2f1,stroke:#00695c,stroke-width:2px
 
-    %% Start
-    Start([Початок]):::startEnd
+    %% Vertical swimlanes (columns) - PlantUML style
+    subgraph GuestLane [Гість]
+        Start([Початок]):::startEnd
+        G1[Гість вибирає дати та апартамент]:::process
+        G2[Гість оплачує через платіжний шлюз]:::process
+        G3[Гість отримує підтвердження]:::process
+        End4([Кінець: успіх]):::startEnd
+    end
 
-    %% Guest actions
-    G1[Гість вибирає дати та апартамент]:::guest
-    G2[Гість оплачує через платіжний шлюз]:::guest
-    G3[Гість отримує підтвердження]:::guest
+    subgraph SystemLane [Система]
+        S1[Система перевіряє доступність]:::process
+        D1{Апартамент доступний?}:::decision
+        S7[Система повідомляє про недоступність]:::process
+        S8[Система пропонує повідомити про доступність]:::process
+        End1([Кінець: недоступний]):::startEnd
+        D2{Потрібна передплата?}:::decision
+        S2[Система створює бронювання зі статусом «Очікування»]:::process
+        S3[Система надсилає платіжний рахунок]:::process
+        D3{Час на підтвердження вийшов?}:::decision
+        S9[Система повідомляє, що час сплив]:::process
+        End2([Кінець: час сплив]):::startEnd
+        D4{Оплата схвалена?}:::decision
+        S10[Система сповіщає Гостя про відмову в оплаті]:::process
+        End3([Кінець: оплата відхилена]):::startEnd
+        Parallel[[Паралельні дії]]:::parallel
+        S4[Система фіналізує бронювання]:::process
+        S5[Система відправляє сповіщення Гостю та Хосту]:::process
+        S6[Система повідомляє про успіх]:::process
+    end
 
-    %% System actions
-    S1[Система перевіряє доступність]:::system
-    S2[Система створює бронювання зі статусом «Очікування»]:::system
-    S3[Система надсилає платіжний рахунок]:::system
-    S4[Система фіналізує бронювання]:::system
-    S5[Система відправляє сповіщення Гостю та Хосту]:::system
-    S6[Система повідомляє про успіх]:::system
-    S7[Система повідомляє про недоступність]:::system
-    S8[Система пропонує повідомити про доступність]:::system
-    S9[Система повідомляє, що час сплив]:::system
-    S10[Система сповіщає Гостя про відмову в оплаті]:::system
+    subgraph GatewayLane [Платіжний шлюз]
+        PG1[Платіжний шлюз обробляє оплату]:::process
+        PG2[Платіжний шлюз надсилає callback]:::process
+    end
 
-    %% Payment Gateway
-    PG1[Платіжний шлюз обробляє оплату]:::gateway
-    PG2[Платіжний шлюз надсилає callback]:::gateway
-
-    %% Decisions
-    D1{Апартамент доступний?}:::decision
-    D2{Потрібна передплата?}:::decision
-    D3{Час на підтвердження вийшов?}:::decision
-    D4{Оплата схвалена?}:::decision
-
-    %% End states
-    End1([Кінець: недоступний]):::startEnd
-    End2([Кінець: час сплив]):::startEnd
-    End3([Кінець: оплата відхилена]):::startEnd
-    End4([Кінець: успіх]):::startEnd
-
-    %% Flow
+    %% Flow - top to bottom across vertical swimlanes
     Start --> G1
     G1 --> S1
     S1 --> D1
@@ -76,40 +72,11 @@ flowchart TD
     D4 -- Ні --> S10
     S10 --> End3
 
-    D4 -- Так --> Parallel[[Паралельні дії]]:::parallel
+    D4 -- Так --> Parallel
     Parallel --> S4
     Parallel --> S5
     S4 --> S6
     S5 --> S6
     S6 --> G3
     G3 --> End4
-
-    %% Swimlanes (visual grouping via subgraphs)
-    subgraph GuestLane [Гість]
-        G1
-        G2
-        G3
-    end
-
-    subgraph SystemLane [Система]
-        S1
-        S2
-        S3
-        S4
-        S5
-        S6
-        S7
-        S8
-        S9
-        S10
-        D1
-        D2
-        D3
-        D4
-    end
-
-    subgraph GatewayLane [Платіжний шлюз]
-        PG1
-        PG2
-    end
 ```
