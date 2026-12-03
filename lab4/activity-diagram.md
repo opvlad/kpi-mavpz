@@ -19,7 +19,6 @@ flowchart TD
     %% Guest actions (G* prefix, guest class)
     G1[Гість вибирає дати та апартамент]:::guest
     G2[Гість оплачує через платіжний шлюз]:::guest
-    G3[Гість отримує підтвердження]:::guest
 
     %% System actions (S* prefix, system class)
     S1[Система перевіряє доступність]:::system
@@ -80,6 +79,5 @@ flowchart TD
     S4 --> Join
     S5 --> Join
     Join --> S6
-    S6 --> G3
-    G3 --> End4
+    S6 --> End4
 ```
