@@ -1,0 +1,161 @@
+@startuml
+!define RECTANGLE class
+
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam backgroundColor #FFFFFF
+skinparam component {
+    BackgroundColor #E8F4FD
+    BorderColor #2C5F8A
+    ArrowColor #2C5F8A
+}
+skinparam interface {
+    BackgroundColor #FFF8E1
+    BorderColor #F57F17
+}
+skinparam node {
+    BackgroundColor #E8F5E9
+    BorderColor #2E7D32
+}
+
+package "Booking System" {
+    package "Web UI" {
+        [Web UI] as WebUI
+        interface "REST API" as REST_API
+        WebUI ..> REST_API : uses
+    }
+
+    package "Booking Backend" {
+        package "API Gateway" {
+            [API Gateway] as APIGateway
+            interface "HTTP Port" as HTTP_Port
+            APIGateway ..> HTTP_Port : receives requests
+        }
+
+        package "Auth" {
+            [AuthRouter] as AuthRouter
+            [AuthService] as AuthService
+            [AuthRepository] as AuthRepository
+            interface "IAuth" as IAuth
+            AuthRouter ..> IAuth : implements
+            AuthRouter --> AuthService : depends
+            AuthService --> AuthRepository : depends
+            AuthRepository ..> HTTP_Port : uses
+        }
+
+        package "Users" {
+            [UserRouter] as UserRouter
+            [UserService] as UserService
+            [UserRepository] as UserRepository
+            interface "IUsers" as IUsers
+            UserRouter ..> IUsers : implements
+            UserRouter --> UserService : depends
+            UserService --> UserRepository : depends
+            UserRepository ..> HTTP_Port : uses
+        }
+
+        package "Apartments" {
+            [ApartmentRouter] as ApartmentRouter
+            [ApartmentService] as ApartmentService
+            [ApartmentRepository] as ApartmentRepository
+            interface "IApartments" as IApartments
+            interface "IGeo" as IGeo_Required
+            ApartmentRouter ..> IApartments : implements
+            ApartmentRouter --> ApartmentService : depends
+            ApartmentService --> ApartmentRepository : depends
+            ApartmentService ..> IGeo_Required : uses
+            ApartmentRepository ..> HTTP_Port : uses
+        }
+
+        package "Bookings" {
+            [BookingRouter] as BookingRouter
+            [BookingService] as BookingService
+            [BookingRepository] as BookingRepository
+            interface "IBookings" as IBookings
+            interface "IPayments" as IPayments_Required
+            BookingRouter ..> IBookings : implements
+            BookingRouter --> BookingService : depends
+            BookingService --> BookingRepository : depends
+            BookingService ..> IPayments_Required : uses
+            BookingRepository ..> HTTP_Port : uses
+        }
+
+        package "Payments" {
+            [PaymentService] as PaymentService
+            [PaymentRepository] as PaymentRepository
+            [PaymentWebhook] as PaymentWebhook
+            interface "IPayments" as IPayments_Provided
+            interface "IPayments_Internal" as IPayments_Internal
+            PaymentWebhook --> PaymentService : depends
+            PaymentService --> PaymentRepository : depends
+            PaymentService ..> IPayments_Provided : implements
+            PaymentService ..> IPayments_Internal : uses
+            PaymentRepository ..> HTTP_Port : uses
+        }
+
+        APIGateway ..> IAuth : routes to
+        APIGateway ..> IUsers : routes to
+        APIGateway ..> IApartments : routes to
+        APIGateway ..> IBookings : routes to
+        APIGateway ..> IPayments_Internal : routes to
+    }
+
+    package "Celery Workers" {
+        [GeoTask] as GeoTask
+        [EmailTask] as EmailTask
+        interface "IGeo" as IGeo_Provided
+        interface "INotify" as INotify_Provided
+        GeoTask ..> IGeo_Provided : implements
+        EmailTask ..> INotify_Provided : implements
+        GeoTask ..> "Geo API" : calls
+        EmailTask ..> "Email API" : calls
+    }
+
+    package "Database" {
+        node "PostgreSQL" as DB
+        interface "DB Port" as DB_Port
+        DB ..> DB_Port : provides
+    }
+}
+
+actor "User" as User
+User --> WebUI : uses
+
+node "External API Geo" {
+    [Geo API] as GeoAPI
+    interface "Geo API" as GeoAPI_Interface
+    GeoAPI ..> GeoAPI_Interface : implements
+}
+
+node "External API Payment Processor" {
+    [Payment Processor] as PaymentProcessor
+    [Payment Webhook] as PaymentWebhookExt
+    interface "Payment API" as PaymentAPI_Interface
+    interface "Payment Webhook" as PaymentWebhook_Interface
+    PaymentProcessor ..> PaymentAPI_Interface : implements
+    PaymentWebhookExt ..> PaymentWebhook_Interface : implements
+}
+
+node "External API Notification" {
+    [Email API] as EmailAPI
+    interface "Email API" as EmailAPI_Interface
+    EmailAPI ..> EmailAPI_Interface : implements
+}
+
+WebUI ..> REST_API : uses
+APIGateway ..> HTTP_Port : exposes
+
+AuthRepository ..> DB_Port : uses
+UserRepository ..> DB_Port : uses
+ApartmentRepository ..> DB_Port : uses
+BookingRepository ..> DB_Port : uses
+PaymentRepository ..> DB_Port : uses
+
+IGeo_Required ..> IGeo_Provided : delegates to
+IPayments_Required ..> IPayments_Provided : delegates to
+INotify_Required ..> INotify_Provided : delegates to
+
+hide empty members
+show stereotypes
+
+@enduml
