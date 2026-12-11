@@ -10,12 +10,15 @@
 ### Користувач
 - Використовує Web UI
 
-### External API Geoapify
+### External API Geo
 - Реалізує інтерфейс Geo API
 
 ### External API Payment Processor
 - Реалізує інтерфейс Payment API
 - Використовує Payment Webhook
+
+### External API Notification
+- Реалізує інтерфейс Email API
 
 ### Booking System
 
@@ -24,28 +27,52 @@
 
 #### Booking Backend
 
+##### API Gateway
+- Використовує інтерфейси всі роутерів
+- Отримує запити через HTTP порт
+
 ##### Auth
-- AuthRouter ->
-- AuthService ->
+- AuthRouter
+- AuthService
 - AuthRepository
 
 ##### Users
-- UserRouter ->
-- UserService ->
+- UserRouter
+- UserService
 - UserRepository
 
 ##### Apartments
-- ApartmentRouter ->
-- AartmentService ->
+- ApartmentRouter
+- AartmentService
 - ApartmentRepository
+- Використовує IGeo
 
 ##### Bookings
-- BookingRouter ->
-- BookingService ->
+- BookingRouter
+- BookingService
 - BookingRepository
+- Використовує IPayments
 
+##### Payments
+- PaymentWebhook залежить від PaymentService
+- PaymentService
+- PaymentRepository
+- Реалізує IPayments
 
-### 
+#### Celery
+- Реалізує інтерфейси IGeo, INotify
+- Використовує Geo API, Email API
+
+#### Database
+- Кожен репозиторій взаємодіє з спільною БД через порт
+
+## Вимоги до компонентів
+- Роутер залежний від сервісу, сервіс залежний від репозиторію
+- Backend виконує всі комунікації через порти
+- Від портів назовні йде реалізація інтерфейсу
+- Кожен роутер реалізує інтерфейс свого апі
 
 
 ## Критерії прийняття
+- Всі порти та lollipops використовуються коректно
+- Всі компоненти та звязки між ними присутні
