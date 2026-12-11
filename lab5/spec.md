@@ -43,7 +43,7 @@
 
 ##### Apartments
 - ApartmentRouter
-- AartmentService
+- ApartmentService
 - ApartmentRepository
 - Використовує IGeo
 
@@ -60,6 +60,8 @@
 - Реалізує IPayments
 
 #### Celery
+- GeoTask
+- EmailTash
 - Реалізує інтерфейси IGeo, INotify
 - Використовує Geo API, Email API
 
