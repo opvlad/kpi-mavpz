@@ -5,15 +5,15 @@
 actor "User" as User
 
 
-component "<i><<external>></i>\nGeocoding" as EGeo
+component "Geocoding" <<external>> as EGeo
 EGeo -() "Geo API"
 
 
-component "<i><<external>></i>\nPayment Processor" as EPay
+component "Payment Processor" <<external>> as EPay
 EPay -() "Payment API"
 
 
-component "<i><<external>></i>\nNotification" as ENotify
+component "Notification" <<external>> as ENotify
 ENotify -() "Email API"
 
 
