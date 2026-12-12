@@ -74,6 +74,7 @@ rectangle "Booking system" {
             PR ..> PS
             PS ..> PRP
             PR <-- PWebhook
+            PR -() "Payments API"
             PS --> PPay
             PS -() IPayments
             PRP --> PSQL
@@ -99,6 +100,7 @@ rectangle "Booking system" {
         AG -( "Users API"
         AG -( "Apartments API"
         AG -( "Bookings API"
+        AG -( "Payments API"
     }
 
 
