@@ -32,8 +32,21 @@ erDiagram
         "('pending', 'confirmed', 'cancelled'), required"
         timestamp expired_at
     }
+    PAYMENTS {
+        int id PK
+        int booking_id FK "required"
+        decimal amount "required"
+        enum status "('pending', 'succeeded', 'failed', 'refunded'), required"
+        enum payment_type "('payment', 'refund'), required"
+        varchar(50) provider "required"
+        varchar(255) provider_transaction_id UK
+        varchar(255) payment_url
+        timestamp created_at "required"
+        timestamp paid_at
+    }
 
     USERS ||..o{ BOOKINGS : makes
     USERS ||..o{ APARTMENTS : owns
     APARTMENTS ||..o{ BOOKINGS : has
+    BOOKINGS ||..o{ PAYMENTS : has
 ```
