@@ -59,6 +59,16 @@ rectangle "Booking system" {
         }
 
 
+        package "Celery" {
+            component "GeoTask" as GT
+            component "EmailTask" as ET
+            GT --> PGeo
+            ET --> PEmail
+            GT -() IGeo
+            ET -() IEmail
+        }
+
+
         package "Apartments" {
             component "ApartmentRouter" as APR
             component "ApartmentService" as APS
@@ -66,18 +76,8 @@ rectangle "Booking system" {
             APR ..> APS
             APS ..> APRP
             APR -() "Apartments API"
+            APS -( IGeo
             APRP --> PSQL
-        }
-
-
-        package "Bookings" {
-            component "BookingRouter" as BR
-            component "BookingService" as BS
-            component "BookingRepository" as BRP
-            BR ..> BS
-            BS ..> BRP
-            BR -() "Bookings API"
-            BRP --> PSQL
         }
 
 
@@ -89,15 +89,21 @@ rectangle "Booking system" {
             PS ..> PRP
             PR <-- PWebhook
             PS --> PPay
+            PS -() IPayments
             PRP --> PSQL
         }
 
 
-        package "Celery" {
-            component "GeoTask" as GT
-            component "EmailTask" as ET
-            GT --> PGeo
-            ET --> PEmail
+        package "Bookings" {
+            component "BookingRouter" as BR
+            component "BookingService" as BS
+            component "BookingRepository" as BRP
+            BR ..> BS
+            BS ..> BRP
+            BR -() "Bookings API"
+            BS -( IPayments
+            BS -( IEmail
+            BRP --> PSQL
         }
 
 

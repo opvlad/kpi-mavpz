@@ -54,7 +54,7 @@
 - Використовує IPayments
 
 ##### Payments
-- PaymentWebhook залежить від PaymentService
+- PaymentRouter
 - PaymentService
 - PaymentRepository
 - Реалізує IPayments
