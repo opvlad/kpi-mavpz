@@ -52,6 +52,7 @@
 - BookingService
 - BookingRepository
 - Використовує IPayments
+- Використовує IEmail
 
 ##### Payments
 - PaymentRouter
