@@ -60,23 +60,31 @@ body.fit .stage { overflow-x: hidden; }
   display: grid;
   transform-origin: 0 0;
   width: max-content;
-  padding: 18px 24px 24px;
-  column-gap: 6px;
+  padding: 20px 28px 28px;
+  column-gap: 8px;
   grid-template-columns:
-    24px 16px                               /* лівий край | ліва межа Backend */
-    20px 146px 26px 146px 20px 146px        /* Auth | Users | Apartments */
-    20px 146px 46px 146px 32px              /* Bookings | IPayments | Payments */
-    16px 46px                               /* права межа Backend | жолоб до Queue/Celery */
-    118px 24px 118px;                       /* GeoTask / Q | проміжок | EmailTask */
+    22px                                    /* 1: лівий відступ усередині Booking system */
+    16px                                    /* 2: ліва межа Booking Backend */
+    20px                                    /* 3: лівий відступ усередині Booking Backend */
+    154px 30px 154px 44px 154px 48px        /* 4..9: Auth | gap | Users | gap | Apartments | gap (Geo) */
+    154px 72px 154px                        /* 10..12: Bookings | gap (IPayments / Email) | Payments */
+    54px                                    /* 13: правий внутрішній коридор (PWebhook->PR, PS->PPay, svc->PQ) */
+    16px                                    /* 14: права межа Booking Backend */
+    56px                                    /* 15: коридор між Backend та Queue/Celery */
+    126px 26px 126px                        /* 16..18: GeoTask | gap | EmailTask */
+    22px;                                   /* 19: правий відступ усередині Booking system */
   grid-template-rows:
-    auto 26px                               /* 1-2: User, Payment Processor */
-    auto 30px                               /* 3-4: Booking system top, Web UI */
-    28px 24px                               /* 5-6: REST API, Webhook, Payment API */
-    16px 24px                               /* 7-8: верхня межа Booking Backend + порти */
-    auto 26px                               /* 9-10: API Gateway */
-    28px 24px                               /* 11-12: Auth/Users/Apartments/Bookings/Payments API */
-    26px auto 26px auto 34px auto 16px      /* 13-19: пакети (Header, Router, Service, lane, Repo, bottom) */
-    36px 16px 30px auto 26px auto 18px;     /* 20-26: SQL bus, нижня межа Backend, Booking DB / Celery */
+    auto 30px                               /* 1-2: User, Payment Processor */
+    34px auto 34px                          /* 3-5: верх Booking system, Web UI, відступ */
+    30px 28px                               /* 6-7: REST API, Webhook, Payment API */
+    16px 32px                               /* 8-9: верхня межа Booking Backend + коридор над AG */
+    auto 34px                               /* 10-11: API Gateway + відступ */
+    30px 30px                               /* 12-13: Auth/Users/Apartments/Bookings/Payments API */
+    28px auto 32px auto 48px auto 20px      /* 14-20: пакети (Header, Router, Service, mid_pkg, Repo, bottom) */
+    42px 16px                               /* 21-22: SQL шина + нижня межа Booking Backend */
+    26px auto 30px 18px                     /* 23-26: верх/центр/шина/низ для Booking DB та Celery */
+    36px                                    /* 27: відступ до зовнішніх API знизу */
+    30px 24px auto;                         /* 28-30: Geo API, Email API -> Geocoding, Notification */
 }
 
 /* UML boxes */
@@ -88,7 +96,7 @@ body.fit .stage { overflow-x: hidden; }
   justify-content: center;
   text-align: center;
   flex-direction: column;
-  min-height: 44px;
+  min-height: 46px;
   padding: 6px 22px 6px 10px;
   background: var(--paper);
   border: 1.5px solid var(--line);
@@ -125,18 +133,19 @@ body.fit .stage { overflow-x: hidden; }
   border-color: #E65100;
   background: #FFF3E0;
   border-radius: 50% / 14px;
-  padding: 16px 14px 10px;
-  min-height: 58px;
+  padding: 16px 16px 10px;
+  min-height: 60px;
   font-weight: 600;
+  overflow: hidden;
 }
 .db::before {
   content: '';
   position: absolute;
   top: 0;
-  left: -1.5px;
-  right: -1.5px;
-  height: 16px;
-  border: 1.5px solid #E65100;
+  left: 0;
+  right: 0;
+  height: 14px;
+  border-bottom: 1.5px solid #E65100;
   border-radius: 50%;
   pointer-events: none;
 }
@@ -146,23 +155,24 @@ body.fit .stage { overflow-x: hidden; }
   border-color: #00695C;
   background: #E0F2F1;
   border-radius: 14px / 50%;
-  padding: 6px 18px;
-  min-height: 44px;
+  padding: 6px 22px 6px 14px;
+  min-height: 46px;
   font-weight: 600;
+  overflow: hidden;
 }
 .queue::after {
   content: '';
   position: absolute;
-  top: -1.5px;
-  bottom: -1.5px;
-  right: -1.5px;
+  top: 0;
+  bottom: 0;
+  right: 0;
   width: 14px;
-  border: 1.5px solid #00695C;
+  border-left: 1.5px solid #00695C;
   border-radius: 50%;
   pointer-events: none;
 }
 
-.m { margin: 0 6px; }
+.m { margin: 0 8px; }
 
 /* Containers: system, backend, packages */
 .sys {
@@ -173,7 +183,7 @@ body.fit .stage { overflow-x: hidden; }
 }
 .sys > b {
   display: block;
-  padding: 5px 12px;
+  padding: 6px 14px;
   font-size: 14px;
   letter-spacing: .2px;
 }
@@ -189,7 +199,7 @@ body.fit .stage { overflow-x: hidden; }
 .backend > b {
   position: absolute;
   bottom: 8px;
-  left: 12px;
+  left: 14px;
   font-size: 13.5px;
 }
 .backend::after {
@@ -210,14 +220,14 @@ body.fit .stage { overflow-x: hidden; }
 }
 .pkg > b {
   position: absolute;
-  top: -1.5px;
-  left: -1.5px;
-  padding: 2px 9px;
+  top: 0;
+  left: 0;
+  padding: 4px 10px;
   font-size: 12.5px;
-  background: inherit;
-  border: 1.5px solid inherit;
-  border-color: inherit;
-  border-radius: 0 0 6px 0;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  border: none;
 }
 .mod { background: var(--mod); border-color: var(--mod-b); }
 .celery { background: var(--celery); border-color: var(--celery-b); }
@@ -241,8 +251,8 @@ body.fit .stage { overflow-x: hidden; }
   font-size: 11px;
   font-weight: 700;
   color: #1A237E;
-  background: rgba(250, 251, 252, .92);
-  padding: 0 3px;
+  background: rgba(250, 251, 252, .94);
+  padding: 0 4px;
   border-radius: 2px;
   pointer-events: none;
 }
@@ -275,8 +285,8 @@ body.fit .stage { overflow-x: hidden; }
   font-size: 11.5px;
   font-weight: 500;
   color: var(--ink);
-  background: rgba(250, 251, 252, .9);
-  padding: 0 3px;
+  background: rgba(250, 251, 252, .94);
+  padding: 0 4px;
   border-radius: 2px;
   pointer-events: none;
 }
@@ -323,9 +333,12 @@ svg .e text {
   font: 600 10.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   fill: #37474F;
   paint-order: stroke;
-  stroke: #FAFBFC;
+  stroke: #F4F7FA;
   stroke-width: 4px;
   stroke-linejoin: round;
+}
+svg .e text.bg-light {
+  stroke: #FAFBFC;
 }
 
 /* Focus / Highlight states on hover or pin */
@@ -418,15 +431,16 @@ body.has-focus svg.wires .e.on text {
 </header>
 
 <div class="stage"><div class="canvas">
-  <!-- Маршрутні коридори (lanes) для ортогональних ліній -->
-  <i data-lane="g5" style="grid-area:1/5/22/6"></i>
-  <i data-lane="g11" style="grid-area:1/11/22/12"></i>
-  <i data-lane="g13" style="grid-area:1/13/22/14"></i>
-  <i data-lane="g15" style="grid-area:1/15/26/16"></i>
-  <i data-lane="svc_out" style="grid-area:17/1/18/15"></i>
-  <i data-lane="sql_bus" style="grid-area:20/1/21/15"></i>
-  <i data-lane="q_celery" style="grid-area:22/15/23/19"></i>
-  <i data-lane="db_bus" style="grid-area:25/8/26/19"></i>
+  <!-- Маршрутні коридори (lanes) -->
+  <i data-lane="above_ag" style="grid-area:9/3/10/14"></i>
+  <i data-lane="g_au" style="grid-area:14/5/21/6"></i>
+  <i data-lane="g_ap_bk" style="grid-area:14/9/21/10"></i>
+  <i data-lane="g_bk_pay" style="grid-area:14/11/21/12"></i>
+  <i data-lane="g_right" style="grid-area:8/13/22/14"></i>
+  <i data-lane="g_celery" style="grid-area:8/15/26/16"></i>
+  <i data-lane="mid_pkg" style="grid-area:18/3/19/14"></i>
+  <i data-lane="sql_bus" style="grid-area:21/3/22/14"></i>
+  <i data-lane="celery_sql" style="grid-area:25/8/26/19"></i>
 
   <!-- Зовнішні сутності (верхній рівень) -->
   <div class="actor" data-id="User" style="grid-area:1/6">
@@ -436,82 +450,82 @@ body.has-focus svg.wires .e.on text {
     </svg>
     User
   </div>
-  <div class="ext" data-id="EPay" style="grid-area:1/11/2/14">Payment Processor</div>
+  <div class="ext" data-id="EPay" style="grid-area:1/12/2/14">Payment Processor</div>
 
   <!-- Контейнер Booking system -->
-  <div class="sys" style="grid-area:3/1/27/19"><b>Booking system</b></div>
+  <div class="sys" style="grid-area:3/1/27/20"><b>Booking system</b></div>
 
   <!-- Web UI -->
-  <div class="c" data-id="WUI" style="grid-area:3/6">Web UI</div>
+  <div class="c" data-id="WUI" style="grid-area:4/6">Web UI</div>
 
   <!-- Інтерфейси на межі Booking Backend (верх) -->
-  <div class="iface lr" data-id="REST" style="grid-area:5/6"><div class="ball"></div><span>REST API</span></div>
-  <div class="iface ll" data-id="IWebhook" style="grid-area:5/11"><div class="ball"></div><span>Webhook</span></div>
-  <div class="iface lr" data-id="IPayExt" style="grid-area:5/13"><div class="ball"></div><span>Payment API</span></div>
+  <div class="iface lr" data-id="REST" style="grid-area:6/6"><div class="ball"></div><span>REST API</span></div>
+  <div class="iface ll" data-id="IWebhook" style="grid-area:6/12"><div class="ball"></div><span>Webhook</span></div>
+  <div class="iface lr" data-id="IPayExt" style="grid-area:6/13"><div class="ball"></div><span>Payment API</span></div>
 
   <!-- Контейнер Booking Backend з портами -->
-  <div class="backend" style="grid-area:7/2/22/15"><b>Booking Backend</b></div>
-  <div class="port lr" data-id="PAG" style="grid-area:7/6"><span>HTTP in</span></div>
-  <div class="port ll" data-id="PWebhook" style="grid-area:7/11"><span>Webhook in</span></div>
-  <div class="port lr" data-id="PPay" style="grid-area:7/13"><span>Payments out</span></div>
+  <div class="backend" style="grid-area:8/2/23/15"><b>Booking Backend</b></div>
+  <div class="port lr" data-id="PAG" style="grid-area:8/6"><span>HTTP in</span></div>
+  <div class="port ll" data-id="PWebhook" style="grid-area:8/12"><span>Webhook in</span></div>
+  <div class="port lr" data-id="PPay" style="grid-area:8/13"><span>Payments out</span></div>
   <div class="port lb" data-id="PQ" style="grid-area:16/14"><span>Queue</span></div>
-  <div class="port lr" data-id="PSQL" style="grid-area:21/8"><span>SQL out</span></div>
+  <div class="port lr" data-id="PSQL" style="grid-area:22/8"><span>SQL out</span></div>
 
   <!-- API Gateway -->
-  <div class="c" data-id="AG" style="grid-area:9/4/10/13">API Gateway</div>
+  <div class="c" data-id="AG" style="grid-area:10/4/11/13">API Gateway</div>
 
   <!-- Внутрішні HTTP API модулів -->
-  <div class="iface lr" data-id="IAuth" style="grid-area:11/4"><div class="ball"></div><span>Auth API</span></div>
-  <div class="iface lr" data-id="IUsers" style="grid-area:11/6"><div class="ball"></div><span>Users API</span></div>
-  <div class="iface lr" data-id="IApart" style="grid-area:11/8"><div class="ball"></div><span>Apartments API</span></div>
-  <div class="iface lr" data-id="IBook" style="grid-area:11/10"><div class="ball"></div><span>Bookings API</span></div>
-  <div class="iface lr" data-id="IPayApi" style="grid-area:11/12"><div class="ball"></div><span>Payments API</span></div>
+  <div class="iface lr" data-id="IAuth" style="grid-area:12/4"><div class="ball"></div><span>Auth API</span></div>
+  <div class="iface lr" data-id="IUsers" style="grid-area:12/6"><div class="ball"></div><span>Users API</span></div>
+  <div class="iface lr" data-id="IApart" style="grid-area:12/8"><div class="ball"></div><span>Apartments API</span></div>
+  <div class="iface lr" data-id="IBook" style="grid-area:12/10"><div class="ball"></div><span>Bookings API</span></div>
+  <div class="iface ll" data-id="IPayApi" style="grid-area:12/12"><div class="ball"></div><span>Payments API</span></div>
 
   <!-- Package: Auth -->
-  <div class="pkg mod" style="grid-area:13/4/20/5"><b>Auth</b></div>
-  <div class="c m" data-id="AR" style="grid-area:14/4">AuthRouter</div>
-  <div class="c m" data-id="AS" style="grid-area:16/4">AuthService</div>
-  <div class="c m" data-id="ARP" style="grid-area:18/4">AuthRepository</div>
+  <div class="pkg mod" style="grid-area:14/4/21/5"><b>Auth</b></div>
+  <div class="c m" data-id="AR" style="grid-area:15/4">AuthRouter</div>
+  <div class="c m" data-id="AS" style="grid-area:17/4">AuthService</div>
+  <div class="c m" data-id="ARP" style="grid-area:19/4">AuthRepository</div>
 
   <!-- Package: Users -->
-  <div class="pkg mod" style="grid-area:13/6/20/7"><b>Users</b></div>
-  <div class="c m" data-id="UR" style="grid-area:14/6">UserRouter</div>
-  <div class="c m" data-id="US" style="grid-area:16/6">UserService</div>
-  <div class="c m" data-id="URP" style="grid-area:18/6">UserRepository</div>
+  <div class="pkg mod" style="grid-area:14/6/21/7"><b>Users</b></div>
+  <div class="c m" data-id="UR" style="grid-area:15/6">UserRouter</div>
+  <div class="c m" data-id="US" style="grid-area:17/6">UserService</div>
+  <div class="c m" data-id="URP" style="grid-area:19/6">UserRepository</div>
 
   <!-- Package: Apartments -->
-  <div class="pkg mod" style="grid-area:13/8/20/9"><b>Apartments</b></div>
-  <div class="c m" data-id="APR" style="grid-area:14/8">ApartmentRouter</div>
-  <div class="c m" data-id="APS" style="grid-area:16/8">ApartmentService</div>
-  <div class="c m" data-id="APRP" style="grid-area:18/8">ApartmentRepository</div>
+  <div class="pkg mod" style="grid-area:14/8/21/9"><b>Apartments</b></div>
+  <div class="c m" data-id="APR" style="grid-area:15/8">ApartmentRouter</div>
+  <div class="c m" data-id="APS" style="grid-area:17/8">ApartmentService</div>
+  <div class="c m" data-id="APRP" style="grid-area:19/8">ApartmentRepository</div>
 
   <!-- Package: Bookings -->
-  <div class="pkg mod" style="grid-area:13/10/20/11"><b>Bookings</b></div>
-  <div class="c m" data-id="BR" style="grid-area:14/10">BookingRouter</div>
-  <div class="c m" data-id="BS" style="grid-area:16/10">BookingService</div>
-  <div class="c m" data-id="BRP" style="grid-area:18/10">BookingRepository</div>
+  <div class="pkg mod" style="grid-area:14/10/21/11"><b>Bookings</b></div>
+  <div class="c m" data-id="BR" style="grid-area:15/10">BookingRouter</div>
+  <div class="c m" data-id="BS" style="grid-area:17/10">BookingService</div>
+  <div class="c m" data-id="BRP" style="grid-area:19/10">BookingRepository</div>
 
   <!-- Міжмодульний інтерфейс IPayments -->
-  <div class="iface la" data-id="IPayments" style="grid-area:16/11"><div class="ball"></div><span>IPayments</span></div>
+  <div class="iface la" data-id="IPayments" style="grid-area:17/11"><div class="ball"></div><span>IPayments</span></div>
 
   <!-- Package: Payments -->
-  <div class="pkg mod" style="grid-area:13/12/20/13"><b>Payments</b></div>
-  <div class="c m" data-id="PR" style="grid-area:14/12">PaymentRouter</div>
-  <div class="c m" data-id="PS" style="grid-area:16/12">PaymentService</div>
-  <div class="c m" data-id="PRP" style="grid-area:18/12">PaymentRepository</div>
+  <div class="pkg mod" style="grid-area:14/12/21/13"><b>Payments</b></div>
+  <div class="c m" data-id="PR" style="grid-area:15/12">PaymentRouter</div>
+  <div class="c m" data-id="PS" style="grid-area:17/12">PaymentService</div>
+  <div class="c m" data-id="PRP" style="grid-area:19/12">PaymentRepository</div>
 
   <!-- Booking DB -->
-  <div class="db" data-id="DB" style="grid-area:23/8">Booking DB</div>
+  <div class="db" data-id="DB" style="grid-area:24/8">Booking DB</div>
 
   <!-- Queue -->
-  <div class="queue" data-id="Q" style="grid-area:16/16/17/19; justify-self:center; min-width:120px">Queue</div>
+  <div class="queue" data-id="Q" style="grid-area:16/16/17/19; justify-self:center; min-width:126px">Queue</div>
 
   <!-- Package: Celery -->
-  <div class="pkg celery" style="grid-area:19/16/25/19"><b>Celery</b></div>
-  <div class="c m" data-id="GT" style="grid-area:23/16">GeoTask</div>
-  <div class="c m" data-id="ET" style="grid-area:23/18">EmailTask</div>
+  <div class="pkg celery" style="grid-area:20/16/26/19"><b>Celery</b></div>
+  <div class="c m" data-id="GT" style="grid-area:23/16/25/17; align-self:center">GeoTask</div>
+  <div class="c m" data-id="ET" style="grid-area:23/18/25/19; align-self:center">EmailTask</div>
 
-  <!-- Зовнішні сервіси для Celery (внизу праворуч поза Booking system) -->
+  <!-- Зовнішні сервіси для Celery -->
   <div class="iface lr" data-id="IGeo" style="grid-area:28/16"><div class="ball"></div><span>Geo API</span></div>
   <div class="iface lr" data-id="IEmail" style="grid-area:28/18"><div class="ball"></div><span>Email API</span></div>
   <div class="ext" data-id="EGeo" style="grid-area:30/16">Geocoding</div>
@@ -542,7 +556,6 @@ body.has-focus svg.wires .e.on text {
     let scale = 1;
     let pinnedId = null;
 
-    // Побудова графа суміжності для підсвічування вузла та його сусідів
     const adj = {};
     edges.forEach((e) => {
       (adj[e.f] ||= new Set()).add(e.t);
@@ -647,7 +660,7 @@ body.has-focus svg.wires .e.on text {
       T: node(e.t)
     }));
 
-    // 1. Розподіл доріжок усередині коридорів (lanes)
+    // 1. Розподіл доріжок усередині коридорів (lanes) з підтримкою спільних шин (bus)
     const lanes = {};
     E.forEach((e) => e.via.forEach((v, j) => {
       const key = v.axis + ':' + v.name;
@@ -663,7 +676,14 @@ body.has-focus svg.wires .e.on text {
       };
       const tracks = [];
       list.sort((a, b) => sortKey(a) - sortKey(b)).forEach((item) => {
-        tracks.push({ items: [item] });
+        if (item.e.bus) {
+          const busGroup = typeof item.e.bus === 'string' ? item.e.bus : 'default';
+          let t = tracks.find((tr) => tr.bus === busGroup);
+          if (!t) tracks.push(t = { bus: busGroup, items: [] });
+          t.items.push(item);
+        } else {
+          tracks.push({ items: [item] });
+        }
       });
       tracks.forEach((t, k) => {
         const pos = horiz
@@ -682,6 +702,10 @@ body.has-focus svg.wires .e.on text {
 
     const addPort = (n, side, e, end, other) => {
       if (n.ball) return;
+      if (e.bus && end === 'T') {
+        e.Tp = sidePoint(n, side);
+        return;
+      }
       (sides[n.id + '|' + side] ||= { n, side, list: [] }).list.push({ e, end, other });
     };
 
@@ -807,14 +831,27 @@ body.has-focus svg.wires .e.on text {
       const clean = pts.filter((p, k) => k === 0 || Math.hypot(p.x - pts[k - 1].x, p.y - pts[k - 1].y) > 0.5);
       const d = clean.map((p, k) => (k ? 'L' : 'M') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
 
+      // Синхронізація фази штрихів для пунктирних ліній, що зливаються в спільну шину
+      let dashAttr = '';
+      if (e.k === 'dep' && e.bus && clean.length >= 3) {
+        const p0 = clean[0], p1 = clean[1], p2 = clean[2];
+        const L1 = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        const phase = Math.abs(p2.y - p1.y) < 0.5
+          ? (p2.x >= p1.x ? p1.x - L1 : -(L1 + p1.x))
+          : (p2.y >= p1.y ? p1.y - L1 : -(L1 + p1.y));
+        const off = ((phase % 10) + 10) % 10;
+        dashAttr = ` style="stroke-dashoffset:${off.toFixed(1)}"`;
+      }
+
       let labelSvg = '';
       if (e.label && clean.length >= 2) {
         const segIdx = e.lSeg ?? Math.floor((clean.length - 1) / 2);
         const p1 = clean[Math.min(segIdx, clean.length - 2)];
         const p2 = clean[Math.min(segIdx + 1, clean.length - 1)];
-        const lx = (p1.x + p2.x) / 2 + (e.ldx || 0);
+        const lx = e.lLaneX ? lane(e.lLaneX).cx + (e.ldx || 0) : (p1.x + p2.x) / 2 + (e.ldx || 0);
         const ly = (p1.y + p2.y) / 2 + (e.ldy ?? -5);
-        labelSvg = `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle">${e.label}</text>`;
+        const cls = e.lBgLight ? ' class="bg-light"' : '';
+        labelSvg = `<text${cls} x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle">${e.label}</text>`;
       }
 
       const g = document.createElementNS(NS, 'g');
@@ -822,7 +859,7 @@ body.has-focus svg.wires .e.on text {
       g.dataset.f = e.f;
       g.dataset.t = e.t;
       const head = e.k === 'dep' || e.k === 'use' ? ' marker-end="url(#arr)"' : '';
-      g.innerHTML = `<path d="${d}"${head}/>${arc}${labelSvg}`;
+      g.innerHTML = `<path d="${d}"${dashAttr}${head}/>${arc}${labelSvg}`;
       svg.appendChild(g);
     });
   }
@@ -839,11 +876,11 @@ componentDiagram([
   { f: 'PAG', t: 'REST', k: 'prov' },
   { f: 'PAG', t: 'AG', k: 'use' },
 
-  // Payment Processor <-> Webhook & Payment API
+  // Payment Processor <-> Webhook & Payment API (обхід API Gateway праворуч)
   { f: 'EPay', t: 'IWebhook', k: 'req' },
   { f: 'PWebhook', t: 'IWebhook', k: 'prov' },
-  { f: 'PWebhook', t: 'PR', k: 'use', via: ['x:g11'] },
-  { f: 'PS', t: 'PPay', k: 'use', via: ['x:g13'] },
+  { f: 'PWebhook', t: 'PR', k: 'use', via: ['y:above_ag', 'x:g_right'], lo: 2 },
+  { f: 'PS', t: 'PPay', k: 'use', via: ['x:g_right'], lo: 1 },
   { f: 'PPay', t: 'IPayExt', k: 'req' },
   { f: 'EPay', t: 'IPayExt', k: 'prov' },
 
@@ -868,31 +905,30 @@ componentDiagram([
   ...chain(['PR', 'PS', 'PRP']),
 
   // Міжмодульні зв'язки
-  { f: 'AS', t: 'URP', k: 'dep', via: ['x:g5'] },
+  { f: 'AS', t: 'URP', k: 'dep', via: ['y:mid_pkg', 'x:g_au'], lo: 1 },
   { f: 'PS', t: 'IPayments', k: 'prov' },
   { f: 'BS', t: 'IPayments', k: 'req' },
 
   // Відправка задач у порт Queue
-  { f: 'APS', t: 'PQ', k: 'dep', via: ['y:svc_out', 'x:g13'], lo: 2, label: 'Geo', lSeg: 1, ldy: -4 },
-  { f: 'BS', t: 'PQ', k: 'dep', via: ['y:svc_out', 'x:g13'], lo: 1, label: 'Email', lSeg: 1, ldy: -4 },
+  { f: 'APS', t: 'PQ', k: 'dep', via: ['y:mid_pkg', 'x:g_right'], bus: 'pq_bus', lo: 3, label: 'Geo', lSeg: 1, lLaneX: 'g_ap_bk', ldy: -6 },
+  { f: 'BS', t: 'PQ', k: 'dep', via: ['y:mid_pkg', 'x:g_right'], bus: 'pq_bus', lo: 3, label: 'Email', lSeg: 1, lLaneX: 'g_bk_pay', ldy: 14 },
 
-  // Репозиторії -> SQL out -> Booking DB
-  { f: 'ARP', t: 'PSQL', k: 'use', via: ['y:sql_bus'], lo: 1 },
-  { f: 'URP', t: 'PSQL', k: 'use', via: ['y:sql_bus'], lo: 2 },
-  { f: 'APRP', t: 'PSQL', k: 'use' },
-  { f: 'BRP', t: 'PSQL', k: 'use', via: ['y:sql_bus'], lo: 2 },
-  { f: 'PRP', t: 'PSQL', k: 'use', via: ['y:sql_bus'], lo: 1 },
+  // Репозиторії -> спільна шина SQL -> одна лінія в порт SQL out -> Booking DB
+  { f: 'ARP', t: 'PSQL', k: 'use', via: ['y:sql_bus'], bus: 'sql' },
+  { f: 'URP', t: 'PSQL', k: 'use', via: ['y:sql_bus'], bus: 'sql' },
+  { f: 'APRP', t: 'PSQL', k: 'use', via: ['y:sql_bus'], bus: 'sql' },
+  { f: 'BRP', t: 'PSQL', k: 'use', via: ['y:sql_bus'], bus: 'sql' },
+  { f: 'PRP', t: 'PSQL', k: 'use', via: ['y:sql_bus'], bus: 'sql' },
   { f: 'PSQL', t: 'DB', k: 'use' },
 
   // Порт Queue -> Queue -> Celery (GeoTask, EmailTask)
-  { f: 'PQ', t: 'Q', k: 'dep', dy: -6, label: 'Geo', ldy: -5 },
-  { f: 'PQ', t: 'Q', k: 'dep', dy: 6, label: 'Email', ldy: 13 },
-  { f: 'Q', t: 'GT', k: 'dep', label: 'Geo', ldx: -16, ldy: 4 },
-  { f: 'Q', t: 'ET', k: 'dep', label: 'Email', ldx: 20, ldy: 4 },
+  { f: 'PQ', t: 'Q', k: 'dep', label: 'Geo/Email', lBgLight: true, ldy: -6 },
+  { f: 'Q', t: 'GT', k: 'dep', label: 'Geo', ldx: -18, ldy: 4 },
+  { f: 'Q', t: 'ET', k: 'dep', label: 'Email', ldx: 22, ldy: 4 },
 
-  // Celery -> Booking DB (SQL)
-  { f: 'GT', t: 'DB', k: 'dep', via: ['x:g15', 'y:db_bus'], lo: 2, label: 'SQL', lSeg: 2, ldy: -4 },
-  { f: 'ET', t: 'DB', k: 'dep', via: ['y:q_celery', 'x:g15', 'y:db_bus'], lo: 1, label: 'SQL', lSeg: 3, ldy: -4 },
+  // Celery -> Booking DB (спільна пунктирна траса під GT/ET)
+  { f: 'GT', t: 'DB', k: 'dep', via: ['y:celery_sql'], bus: 'celery_db', label: 'SQL', lSeg: 1, lLaneX: 'g_celery', lBgLight: true, ldy: -6 },
+  { f: 'ET', t: 'DB', k: 'dep', via: ['y:celery_sql'], bus: 'celery_db' },
 
   // Celery -> зовнішні сервіси (Geo API, Email API)
   { f: 'GT', t: 'IGeo', k: 'req' },
