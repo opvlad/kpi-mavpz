@@ -59,9 +59,9 @@
 - PaymentRepository
 - Реалізує IPayments
 
-#### Celery
+##### Celery
 - GeoTask
-- EmailTash
+- EmailTask
 - Реалізує інтерфейси IGeo, INotify
 - Використовує Geo API, Email API
 
