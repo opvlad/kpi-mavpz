@@ -23,18 +23,14 @@ rectangle "Booking system" {
 
         port "SQL" as PSQL
 
-        port "HTTP" as PGeo
-        PGeo -( "Geo API"
-
-        port "HTTP" as PEmail
-        PEmail -( "Email API"
-
         port "HTTP" as PPay
         PPay -( "Payment API"
 
         port "Webhook" as PWebhook
         PWebhook -() "Webhook"
         EPay -( "Webhook"
+
+        port "Queue" as PQ
 
 
         package "Auth" {
@@ -59,16 +55,6 @@ rectangle "Booking system" {
         }
 
 
-        package "Celery" {
-            component "GeoTask" as GT
-            component "EmailTask" as ET
-            GT --> PGeo
-            ET --> PEmail
-            GT -() IGeo
-            ET -() IEmail
-        }
-
-
         package "Apartments" {
             component "ApartmentRouter" as APR
             component "ApartmentService" as APS
@@ -76,7 +62,7 @@ rectangle "Booking system" {
             APR ..> APS
             APS ..> APRP
             APR -() "Apartments API"
-            APS -( IGeo
+            APS ..> PQ : "Geo"
             APRP --> PSQL
         }
 
@@ -102,7 +88,7 @@ rectangle "Booking system" {
             BS ..> BRP
             BR -() "Bookings API"
             BS -( IPayments
-            BS -( IEmail
+            BS ..> PQ : "Email"
             BRP --> PSQL
         }
 
@@ -126,6 +112,23 @@ rectangle "Booking system" {
 
     database "Booking DB" as DB
     PSQL --> DB
+
+
+    package "Celery" {
+        component "GeoTask" as GT
+        component "EmailTask" as ET
+        GT -( "Geo API"
+        ET -( "Email API"
+        GT ..> DB : "SQL"
+        ET ..> DB : "SQL"
+    }
+
+
+    queue "Queue" as Q
+    PQ ..> Q : "Geo"
+    PQ ..> Q : "Email"
+    Q ..> GT : "Geo"
+    Q ..> ET : "Email"
 }
 
 
