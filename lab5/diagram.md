@@ -19,14 +19,14 @@ ENotify -() "Email API"
 
 rectangle "Booking system" {
     rectangle "Booking Backend" {
-        port "HTTP" as PAG
+        port "HTTP in" as PAG
 
-        port "SQL" as PSQL
+        port "SQL out" as PSQL
 
-        port "HTTP" as PPay
+        port "Payments out" as PPay
         PPay -( "Payment API"
 
-        port "Webhook" as PWebhook
+        port "Webhook in" as PWebhook
         PWebhook -() "Webhook"
         EPay -( "Webhook"
 
