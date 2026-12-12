@@ -33,17 +33,6 @@ rectangle "Booking system" {
         port "Queue" as PQ
 
 
-        package "Auth" {
-            component "AuthRouter" as AR
-            component "AuthService" as AS
-            component "AuthRepository" as ARP
-            AR ..> AS
-            AS ..> ARP
-            AR -() "Auth API"
-            ARP --> PSQL
-        }
-
-
         package "Users" {
             component "UserRouter" as UR
             component "UserService" as US
@@ -52,6 +41,18 @@ rectangle "Booking system" {
             US ..> URP
             UR -() "Users API"
             URP --> PSQL
+        }
+
+
+        package "Auth" {
+            component "AuthRouter" as AR
+            component "AuthService" as AS
+            component "AuthRepository" as ARP
+            AR ..> AS
+            AS ..> ARP
+            AS ..>  URP 
+            AR -() "Auth API"
+            ARP --> PSQL
         }
 
 
