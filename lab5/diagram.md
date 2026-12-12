@@ -20,9 +20,8 @@ ENotify -() "Email API"
 
 rectangle "Booking system" {
     rectangle "Booking Backend" {
-        component "API Gateway" as AG
-        port "http" as p1
-        p1 --> AG
+        port "HTTP" as p1
+        port "SQL" as p2
 
 
         package "Auth" {
@@ -31,6 +30,8 @@ rectangle "Booking system" {
             component "AuthRepository" as ARP
             AR ..> AS
             AS ..> ARP
+            AR -() "Auth API"
+            ARP --> p2
         }
 
 
@@ -40,6 +41,8 @@ rectangle "Booking system" {
             component "UserRepository" as URP
             UR ..> US
             US ..> URP
+            UR -() "Users API"
+            URP --> p2
         }
 
 
@@ -49,6 +52,8 @@ rectangle "Booking system" {
             component "ApartmentRepository" as APRP
             APR ..> APS
             APS ..> APRP
+            APR -() "Apartments API"
+            APRP --> p2
         }
 
 
@@ -58,6 +63,8 @@ rectangle "Booking system" {
             component "BookingRepository" as BRP
             BR ..> BS
             BS ..> BRP
+            BR -() "Bookings API"
+            BRP --> p2
         }
 
 
@@ -67,6 +74,8 @@ rectangle "Booking system" {
             component "PaymentRepository" as PRP
             PR ..> PS
             PS ..> PRP
+            PR -() "Payments API"
+            PRP --> p2
         }
 
 
@@ -75,6 +84,13 @@ rectangle "Booking system" {
             component "EmailTask" as ET
         }
 
+
+        component "API Gateway" as AG
+        p1 --> AG
+        AG -( "Auth API"
+        AG -( "Users API"
+        AG -( "Apartments API"
+        AG -( "Bookings API"
     }
 
 
@@ -84,6 +100,10 @@ rectangle "Booking system" {
     component "Web UI" as WUI
     User --> WUI
     WUI -( "REST API"
+
+
+    database "Booking DB" as DB
+    p2 --> DB
 }
 
 
