@@ -11,7 +11,6 @@ EGeo -() "Geo API"
 
 component "<i><<external>></i>\nPayment Processor" as EPay
 EPay -() "Payment API"
-' EPay -( "Payment Webhook"
 
 
 component "<i><<external>></i>\nNotification" as ENotify
@@ -20,8 +19,22 @@ ENotify -() "Email API"
 
 rectangle "Booking system" {
     rectangle "Booking Backend" {
-        port "HTTP" as p1
-        port "SQL" as p2
+        port "HTTP" as PAG
+
+        port "SQL" as PSQL
+
+        port "HTTP" as PGeo
+        PGeo -( "Geo API"
+
+        port "HTTP" as PEmail
+        PEmail -( "Email API"
+
+        port "HTTP" as PPay
+        PPay -( "Payment API"
+
+        port "Webhook" as PWebhook
+        PWebhook -() "Webhook"
+        EPay -( "Webhook"
 
 
         package "Auth" {
@@ -31,7 +44,7 @@ rectangle "Booking system" {
             AR ..> AS
             AS ..> ARP
             AR -() "Auth API"
-            ARP --> p2
+            ARP --> PSQL
         }
 
 
@@ -42,7 +55,7 @@ rectangle "Booking system" {
             UR ..> US
             US ..> URP
             UR -() "Users API"
-            URP --> p2
+            URP --> PSQL
         }
 
 
@@ -53,7 +66,7 @@ rectangle "Booking system" {
             APR ..> APS
             APS ..> APRP
             APR -() "Apartments API"
-            APRP --> p2
+            APRP --> PSQL
         }
 
 
@@ -64,7 +77,7 @@ rectangle "Booking system" {
             BR ..> BS
             BS ..> BRP
             BR -() "Bookings API"
-            BRP --> p2
+            BRP --> PSQL
         }
 
 
@@ -74,19 +87,22 @@ rectangle "Booking system" {
             component "PaymentRepository" as PRP
             PR ..> PS
             PS ..> PRP
-            PR -() "Payments API"
-            PRP --> p2
+            PR <-- PWebhook
+            PS --> PPay
+            PRP --> PSQL
         }
 
 
         package "Celery" {
             component "GeoTask" as GT
             component "EmailTask" as ET
+            GT --> PGeo
+            ET --> PEmail
         }
 
 
         component "API Gateway" as AG
-        p1 --> AG
+        PAG --> AG
         AG -( "Auth API"
         AG -( "Users API"
         AG -( "Apartments API"
@@ -94,7 +110,7 @@ rectangle "Booking system" {
     }
 
 
-    p1 -() "REST API"
+    PAG -() "REST API"
 
 
     component "Web UI" as WUI
@@ -103,7 +119,7 @@ rectangle "Booking system" {
 
 
     database "Booking DB" as DB
-    p2 --> DB
+    PSQL --> DB
 }
 
 
