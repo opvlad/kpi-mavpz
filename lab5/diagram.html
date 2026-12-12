@@ -68,7 +68,7 @@ body.fit .stage { overflow-x: hidden; }
     20px                                    /* 3: лівий відступ усередині Booking Backend */
     154px 30px 154px 44px 154px 48px        /* 4..9: Auth | gap | Users | gap | Apartments | gap (Geo) */
     154px 72px 154px                        /* 10..12: Bookings | gap (IPayments / Email) | Payments */
-    54px                                    /* 13: правий внутрішній коридор (PWebhook->PR, PS->PPay, svc->PQ) */
+    56px                                    /* 13: правий внутрішній коридор (PS->PPay, PWebhook->PR, svc->PQ) */
     16px                                    /* 14: права межа Booking Backend */
     56px                                    /* 15: коридор між Backend та Queue/Celery */
     126px 26px 126px                        /* 16..18: GeoTask | gap | EmailTask */
@@ -436,6 +436,7 @@ body.has-focus svg.wires .e.on text {
   <i data-lane="g_au" style="grid-area:14/5/21/6"></i>
   <i data-lane="g_ap_bk" style="grid-area:14/9/21/10"></i>
   <i data-lane="g_bk_pay" style="grid-area:14/11/21/12"></i>
+  <i data-lane="g_ppay" style="grid-area:8/13/22/14"></i>
   <i data-lane="g_right" style="grid-area:8/13/22/14"></i>
   <i data-lane="g_celery" style="grid-area:8/15/26/16"></i>
   <i data-lane="mid_pkg" style="grid-area:18/3/19/14"></i>
@@ -876,11 +877,11 @@ componentDiagram([
   { f: 'PAG', t: 'REST', k: 'prov' },
   { f: 'PAG', t: 'AG', k: 'use' },
 
-  // Payment Processor <-> Webhook & Payment API (обхід API Gateway праворуч)
+  // Payment Processor <-> Webhook & Payment API
   { f: 'EPay', t: 'IWebhook', k: 'req' },
   { f: 'PWebhook', t: 'IWebhook', k: 'prov' },
   { f: 'PWebhook', t: 'PR', k: 'use', via: ['y:above_ag', 'x:g_right'], lo: 2 },
-  { f: 'PS', t: 'PPay', k: 'use', via: ['x:g_right'], lo: 1 },
+  { f: 'PS', t: 'PPay', k: 'use', via: ['x:g_ppay'] },
   { f: 'PPay', t: 'IPayExt', k: 'req' },
   { f: 'EPay', t: 'IPayExt', k: 'prov' },
 
